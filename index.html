@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmQuest - Sustainable Farming Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRmFybVF1ZXN0IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB3aWR0aD0nNDgnIGhlaWdodD0nNDgnJTNFJTNDdGV4dCB5PScuOWVtJyBmb250LXNpemU9JzQ2JyUzRSVGMCU5RiU4QyVCRSUzQy90ZXh0JTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiNDh4NDgiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XSwidGhlbWVfY29sb3IiOiIjMjE4MDQxIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSJ9">
+    <meta name="theme-color" content="#218041">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FarmQuest">
+</head>
+<body>
+    <!-- Particle Effects Container -->
+    <div id="particleContainer" class="particle-container"></div>
+    
+    <!-- Confetti Container -->
+    <div id="confettiContainer" class="confetti-container"></div>
+    
+    <!-- Floating Points Container -->
+    <div id="floatingPointsContainer" class="floating-points-container"></div>
+
+    <!-- Language Selection Modal -->
+    <div id="languageModal" class="modal hidden">
+        <div class="modal-content game-card">
+            <h3 data-key="chooseLanguage">Choose Language / भाषा चुनें</h3>
+            <div class="language-options">
+                <button class="btn btn--primary game-button" onclick="setLanguage('english')">English</button>
+                <button class="btn btn--primary game-button" onclick="setLanguage('hindi')">हिंदी</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Upload Modal -->
+    <div id="photoModal" class="modal hidden">
+        <div class="modal-content game-card">
+            <div class="modal-header">
+                <h3 data-key="uploadProof">Upload Mission Proof</h3>
+                <button class="modal-close game-button-small" onclick="closePhotoModal()">&times;</button>
+            </div>
+            <div class="photo-upload-area game-upload-zone">
+                <div class="upload-placeholder">
+                    <span class="upload-icon animated-icon">📷</span>
+                    <p data-key="uploadPhoto">Click to upload photo or drag and drop</p>
+                </div>
+                <input type="file" id="photoInput" accept="image/*" style="display: none;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn--outline game-button" onclick="closePhotoModal()" data-key="cancel">Cancel</button>
+                <button class="btn btn--primary game-button pulse-on-hover" onclick="submitProof()" data-key="submit">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div id="levelUpModal" class="modal hidden">
+        <div class="modal-content level-up-card">
+            <div class="level-up-content">
+                <div class="level-up-badge">🎉</div>
+                <h2>Level Up!</h2>
+                <p>Congratulations! You've reached a new level!</p>
+                <div class="level-display">
+                    <span class="old-level">Level 5</span>
+                    <span class="level-arrow">→</span>
+                    <span class="new-level">Level 6</span>
+                </div>
+                <button class="btn btn--primary game-button" onclick="closeLevelUpModal()">Awesome!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Section -->
+    <div id="onboarding" class="section active">
+        <div class="onboarding-container">
+            <div class="onboarding-hero">
+                <div class="welcome-emoji bounce-animation">🌾</div>
+                <h1 data-key="welcomeTitle">Welcome to FarmQuest</h1>
+                <p data-key="welcomeSubtitle">Transform your farming journey with sustainable practices</p>
+                <button class="btn btn--primary btn--lg game-button glow-effect" onclick="showLanguageModal()" data-key="getStarted">Get Started</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container hidden">
+        <!-- Top Header with Game HUD -->
+        <header class="app-header game-hud">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="farmer-avatar character-avatar">
+                        <div class="avatar-face">👨‍🌾</div>
+                        <div class="avatar-status-ring"></div>
+                    </div>
+                    <div class="farmer-info">
+                        <div class="farmer-name" data-key="farmerName">Tanishk Dagar</div>
+                        <div class="farmer-location" data-key="farmerLocation">Kottayam, Kerala</div>
+                        <div class="xp-bar-small">
+                            <div class="xp-fill" id="headerXpBar" style="width: 65%"></div>
+                            <span class="xp-text">LV 6</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="game-stats">
+                        <div class="stat-item">
+                            <div class="streak-counter flame-animation">
+                                <span class="flame-icon">🔥</span>
+                                <span class="streak-number" id="streakNumber">7</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="points-display coin-animation">
+                                <span class="coin-icon">⭐</span>
+                                <span class="points-value" id="pointsDisplay">650</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="language-toggle game-button-small" onclick="toggleLanguage()" id="langToggle">EN</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="view active">
+                <div class="dashboard-grid">
+                    <!-- Weather Card -->
+                    <div class="card weather-card game-card hover-lift">
+                        <div class="card-header">
+                            <h3 data-key="weather">Weather</h3>
+                            <span class="weather-icon float-animation">⛅</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="weather-current">
+                                <div class="temperature glow-text" id="currentTemp">27°C</div>
+                                <div class="condition" data-key="partlyCloudy">Partly Cloudy</div>
+                            </div>
+                            <div class="weather-details">
+                                <div class="weather-item health-bar">
+                                    <span>💧</span>
+                                    <div class="mini-health-bar">
+                                        <div class="health-fill" style="width: 78%"></div>
+                                    </div>
+                                    <span id="humidity">78%</span>
+                                </div>
+                                <div class="weather-item health-bar">
+                                    <span>🌬️</span>
+                                    <div class="mini-health-bar">
+                                        <div class="health-fill" style="width: 60%"></div>
+                                    </div>
+                                    <span>12 km/h</span>
+                                </div>
+                            </div>
+                            <div class="weather-alert shake-on-hover">
+                                <span class="alert-icon pulse-animation">⚠️</span>
+                                <span class="alert-text" data-key="rainAlert">Rain expected tomorrow - delay irrigation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Farm Stats Card -->
+                    <div class="card farm-stats-card game-card hover-lift">
+                        <div class="card-header">
+                            <h3 data-key="farmStats">Farm Stats</h3>
+                            <span class="stats-icon pulse-animation">📊</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-item game-stat">
+                                <div class="stat-label" data-key="farmSize">Farm Size</div>
+                                <div class="stat-value">2.5 acres</div>
+                                <div class="stat-progress">
+                                    <div class="progress-fill" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div class="stat-item game-stat">
+                                <div class="stat-label" data-key="cropType">Crop Type</div>
+                                <div class="stat-value" data-key="rice">Cash Crops</div>
+                                <div class="crop-icon-display">🌾</div>
+                            </div>
+                            <div class="stat-item game-stat">
+                                <div class="stat-label" data-key="currentStreak">Current Streak</div>
+                                <div class="stat-value streak-display" id="streakDisplay">
+                                    <span class="streak-number">7</span> days 
+                                    <span class="flame-trail">🔥</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IoT Sensors with Health Bars -->
+                    <div class="card iot-card game-card hover-lift">
+                        <div class="card-header">
+                            <h3 data-key="iotSensors">Krishi Vigyan Kendras Lab Results</h3>
+                            <span class="live-indicator pulse-animation">🔴 LIVE</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="sensor-grid" id="sensorGrid">
+                                <div class="sensor-item game-sensor">
+                                    <div class="sensor-icon">💧</div>
+                                    <div class="sensor-info">
+                                        <div class="sensor-label" data-key="soilMoisture">Soil Moisture</div>
+                                        <div class="sensor-health-bar">
+                                            <div class="health-bar-fill critical" style="width: 30%" id="moistureBar"></div>
+                                            <div class="health-bar-text" id="moistureValue">30%</div>
+                                        </div>
+                                        <div class="sensor-status critical-status" data-key="needsIrrigation">Needs irrigation</div>
+                                    </div>
+                                </div>
+                                <div class="sensor-item game-sensor">
+                                    <div class="sensor-icon">⚗️</div>
+                                    <div class="sensor-info">
+                                        <div class="sensor-label" data-key="soilPH">Soil pH</div>
+                                        <div class="sensor-health-bar">
+                                            <div class="health-bar-fill optimal" style="width: 95%" id="phBar"></div>
+                                            <div class="health-bar-text" id="phValue">6.1</div>
+                                        </div>
+                                        <div class="sensor-status optimal-status" data-key="perfectForRice">Perfect for cash crops</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions with Game Buttons -->
+                    <div class="card quick-actions-card game-card hover-lift">
+                        <div class="card-header">
+                            <h3 data-key="quickActions">Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="action-grid">
+                                <button class="action-btn game-action-button" onclick="showView('missions')">
+                                    <span class="action-icon bounce-on-hover">🎯</span>
+                                    <span data-key="newMission">New Mission</span>
+                                    <div class="button-glow"></div>
+                                </button>
+                                <button class="action-btn game-action-button" onclick="showView('community')">
+                                    <span class="action-icon bounce-on-hover">👥</span>
+                                    <span data-key="community">Community</span>
+                                    <div class="button-glow"></div>
+                                </button>
+                                <button class="action-btn game-action-button" onclick="showView('chat')">
+                                    <span class="action-icon bounce-on-hover">💬</span>
+                                    <span data-key="askAI">Ask AI</span>
+                                    <div class="button-glow"></div>
+                                </button>
+                                <button class="action-btn game-action-button" onclick="showView('rewards')">
+                                    <span class="action-icon bounce-on-hover">🏆</span>
+                                    <span data-key="rewards">Rewards</span>
+                                    <div class="button-glow"></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Overview with XP Bar -->
+                    <div class="card progress-card game-card hover-lift">
+                        <div class="card-header">
+                            <h3 data-key="progressOverview">Progress Overview</h3>
+                            <span class="level-badge expert-badge pulse-animation" data-key="expert">Expert 🏆</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-item">
+                                <div class="progress-label" data-key="nextLevel">Next Level</div>
+                                <div class="xp-bar">
+                                    <div class="xp-fill glow-fill" id="levelProgress" style="width: 65%"></div>
+                                    <div class="xp-glow"></div>
+                                    <div class="xp-sparkles"></div>
+                                </div>
+                                <div class="progress-text" id="progressText">650/1000 XP</div>
+                            </div>
+                            <div class="achievements-preview">
+                                <div class="achievement-badge earned bounce-animation">🌱</div>
+                                <div class="achievement-badge earned bounce-animation">💧</div>
+                                <div class="achievement-badge earned bounce-animation">👥</div>
+                                <div class="achievement-badge locked">🔒</div>
+                                <span class="view-all game-link" onclick="showView('rewards')" data-key="viewAll">+2 more</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Missions Section (Quest Log Style) -->
+            <section id="missions" class="view">
+                <div class="section-header quest-header">
+                    <h2 data-key="missions">Missions</h2>
+                    <div class="filter-tabs game-tabs">
+                        <button class="filter-tab active game-tab" onclick="filterMissions('all')" data-key="all">All</button>
+                        <button class="filter-tab game-tab" onclick="filterMissions('in_progress')" data-key="inProgress">In Progress</button>
+                        <button class="filter-tab game-tab" onclick="filterMissions('completed')" data-key="completed">Completed</button>
+                    </div>
+                </div>
+
+                <div class="missions-grid quest-log" id="missionsGrid">
+                    <div class="card mission-card quest-card completed hover-lift" data-status="completed" data-mission-id="1">
+                        <div class="mission-header quest-header-small">
+                            <div class="mission-icon quest-icon completed-quest">💧</div>
+                            <div class="mission-status status--success quest-status" data-key="completed">Completed</div>
+                            <div class="completion-badge">✓</div>
+                        </div>
+                        <div class="card-body">
+                            <h3 class="mission-title quest-title" data-key="installDripIrrigation">Install Drip Irrigation System</h3>
+                            <p class="mission-description quest-description" data-key="dripDescription">Set up water-efficient drip irrigation to save 40% water usage</p>
+                            <div class="mission-meta quest-meta">
+                                <div class="mission-points reward-points">
+                                    <span class="points-icon coin-spin">⭐</span>
+                                    <span>100 pts</span>
+                                </div>
+                                <div class="mission-difficulty difficulty-badge">
+                                    <span data-key="intermediate">Intermediate</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar xp-bar">
+                                <div class="progress-fill xp-fill" style="width: 100%"></div>
+                            </div>
+                            <button class="btn btn--outline btn--sm game-button" onclick="viewMissionDetails(1)" data-key="viewDetails">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="card mission-card quest-card in_progress hover-lift" data-status="in_progress" data-mission-id="2">
+                        <div class="mission-header quest-header-small">
+                            <div class="mission-icon quest-icon active-quest pulse-animation">🌱</div>
+                            <div class="mission-status status--warning quest-status" data-key="inProgress">In Progress</div>
+                            <div class="progress-indicator">80%</div>
+                        </div>
+                        <div class="card-body">
+                            <h3 class="mission-title quest-title" data-key="createCompost">Create Organic Compost Pit</h3>
+                            <p class="mission-description quest-description" data-key="compostDescription">Build a compost pit using kitchen waste and farm residue</p>
+                            <div class="mission-meta quest-meta">
+                                <div class="mission-points reward-points">
+                                    <span class="points-icon coin-spin">⭐</span>
+                                    <span>75 pts</span>
+                                </div>
+                                <div class="mission-difficulty difficulty-badge">
+                                    <span data-key="beginner">Beginner</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar xp-bar">
+                                <div class="progress-fill xp-fill glow-fill" style="width: 80%"></div>
+                                <div class="xp-glow"></div>
+                            </div>
+                            <button class="btn btn--primary btn--sm game-button pulse-on-hover" onclick="uploadProof(2)" data-key="uploadProof">Upload Proof</button>
+                        </div>
+                    </div>
+
+                    <div class="card mission-card quest-card new hover-lift" data-status="new" data-mission-id="3">
+                        <div class="mission-header quest-header-small">
+                            <div class="mission-icon quest-icon new-quest shine-animation">🌾</div>
+                            <div class="mission-status status--info quest-status" data-key="new">New</div>
+                            <div class="new-indicator">NEW!</div>
+                        </div>
+                        <div class="card-body">
+                            <h3 class="mission-title quest-title" data-key="biologicalPestControl">Plant Nitrogen-Fixing Cover Crops</h3>
+                            <p class="mission-description quest-description" data-key="pestControlDescription">Grow legumes between main crops to improve soil fertility</p>
+                            <div class="mission-meta quest-meta">
+                                <div class="mission-points reward-points">
+                                    <span class="points-icon coin-spin">⭐</span>
+                                    <span>60 pts</span>
+                                </div>
+                                <div class="mission-difficulty difficulty-badge">
+                                    <span data-key="intermediate">Intermediate</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar xp-bar">
+                                <div class="progress-fill xp-fill" style="width: 0%"></div>
+                            </div>
+                            <button class="btn btn--primary btn--sm game-button glow-effect" onclick="startMission(3)" data-key="startMission">Start Mission</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Community Section -->
+            <section id="community" class="view">
+                <div class="section-header">
+                    <h2 data-key="community">Community</h2>
+                    <button class="btn btn--primary game-button" onclick="showCreatePost()" data-key="createPost">Create Post</button>
+                </div>
+
+                <div class="community-tabs game-tabs">
+                    <button class="tab-btn active game-tab" onclick="showCommunityTab('feed')" data-key="feed">Feed</button>
+                    <button class="tab-btn game-tab" onclick="showCommunityTab('leaderboard')" data-key="leaderboard">Leaderboard</button>
+                </div>
+
+                <div id="communityFeed" class="community-content active">
+                    <div class="card community-post game-card hover-lift">
+                        <div class="post-header">
+                            <div class="author-info">
+                                <div class="author-avatar character-avatar">
+                                    <div class="avatar-face">👩‍🌾</div>
+                                    <div class="avatar-status-ring"></div>
+                                </div>
+                                <div class="author-details">
+                                    <div class="author-name" data-key="priyaName">Priya Nair</div>
+                                    <div class="author-location">Thrissur • 2 days ago</div>
+                                </div>
+                            </div>
+                            <div class="post-category category-badge" data-key="waterConservation">Water Conservation</div>
+                        </div>
+                        <div class="post-content">
+                            <h3 data-key="dripIrrigationSuccess">My Drip Irrigation Success</h3>
+                            <p data-key="waterSavingStory">Saved 50% water using drip irrigation. Rice yield increased by 20%!</p>
+                            <div class="post-image-placeholder game-image-frame">
+                                <span>🌾📸</span>
+                                <span data-key="imagePlaceholder">Success photo would appear here</span>
+                            </div>
+                        </div>
+                        <div class="post-actions game-actions">
+                            <button class="action-btn game-action-btn" onclick="toggleLike(this)" data-likes="15">
+                                <span class="heart-icon">🤍</span>
+                                <span>15</span>
+                            </button>
+                            <button class="action-btn game-action-btn" onclick="showComments()">
+                                <span>💬</span>
+                                <span>8</span>
+                            </button>
+                            <button class="action-btn game-action-btn" onclick="sharePost()">
+                                <span>📤</span>
+                                <span>3</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="communityLeaderboard" class="community-content">
+                    <div class="leaderboard-list trophy-list">
+                        <div class="leaderboard-item top-performer champion-card">
+                            <div class="rank trophy-rank">🥇</div>
+                            <div class="performer-info">
+                                <div class="performer-name" data-key="priyaName">Priya Nair</div>
+                                <div class="performer-location">Thrissur</div>
+                            </div>
+                            <div class="performer-points champion-points">890 pts</div>
+                            <div class="crown-animation">👑</div>
+                        </div>
+                        <div class="leaderboard-item current-user player-card">
+                            <div class="rank trophy-rank">🥈</div>
+                            <div class="performer-info">
+                                <div class="performer-name" data-key="farmerName">Aman Sareen</div>
+                                <div class="performer-location">Kottayam</div>
+                            </div>
+                            <div class="performer-points player-points" id="leaderboardPoints">650 pts</div>
+                            <div class="rank-indicator">YOU</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rewards Section (Inventory Style) -->
+            <section id="rewards" class="view">
+                <div class="section-header inventory-header">
+                    <h2 data-key="rewards">Rewards & Achievements</h2>
+                    <div class="points-summary coin-display">
+                        <span data-key="availablePoints">Available Points:</span>
+                        <span class="points-count coin-counter" id="rewardPoints">650 ⭐</span>
+                    </div>
+                </div>
+
+                <div class="rewards-tabs game-tabs">
+                    <button class="tab-btn active game-tab" onclick="showRewardsTab('achievements')" data-key="achievements">Achievements</button>
+                    <button class="tab-btn game-tab" onclick="showRewardsTab('marketplace')" data-key="marketplace">Marketplace</button>
+                </div>
+
+                <div id="achievementsTab" class="rewards-content active">
+                    <div class="achievements-grid trophy-collection">
+                        <div class="card achievement-card trophy-card unlocked hover-lift">
+                            <div class="achievement-icon trophy-icon earned">🌱</div>
+                            <div class="achievement-info">
+                                <h3 data-key="firstSteps">First Steps</h3>
+                                <p data-key="firstStepsDesc">Completed your first mission</p>
+                                <div class="achievement-tier bronze trophy-tier">Bronze</div>
+                            </div>
+                            <div class="achievement-points reward-points">+50 pts</div>
+                            <div class="unlock-glow"></div>
+                        </div>
+                        <div class="card achievement-card trophy-card unlocked hover-lift">
+                            <div class="achievement-icon trophy-icon earned">💧</div>
+                            <div class="achievement-info">
+                                <h3 data-key="waterSaver">Water Saver</h3>
+                                <p data-key="waterSaverDesc">Saved 1000L of water through efficient irrigation</p>
+                                <div class="achievement-tier gold trophy-tier">Gold</div>
+                            </div>
+                            <div class="achievement-points reward-points">+200 pts</div>
+                            <div class="unlock-glow"></div>
+                        </div>
+                        <div class="card achievement-card trophy-card locked hover-lift">
+                            <div class="achievement-icon trophy-icon locked-trophy">🏆</div>
+                            <div class="achievement-info">
+                                <h3 data-key="expertFarmer">Expert Farmer</h3>
+                                <p data-key="expertFarmerDesc">Complete 20 missions successfully</p>
+                                <div class="achievement-tier platinum trophy-tier">Platinum</div>
+                            </div>
+                            <div class="achievement-progress progress-counter">12/20</div>
+                            <div class="lock-overlay">🔒</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="marketplaceTab" class="rewards-content">
+                    <div class="marketplace-grid shop-grid">
+                        <div class="card reward-item shop-item hover-lift">
+                            <div class="reward-icon shop-icon">🌱</div>
+                            <div class="reward-info">
+                                <h3 data-key="organicSeedsPack">Organic Seeds Pack</h3>
+                                <p data-key="organicSeedsDesc">10% discount on certified organic vegetable seeds</p>
+                                <div class="reward-cost price-tag">
+                                    <span>100 ⭐</span>
+                                </div>
+                            </div>
+                            <button class="btn btn--primary btn--sm game-button buy-button" onclick="redeemReward(1, 100)" data-key="redeem">Redeem</button>
+                        </div>
+                        <div class="card reward-item shop-item hover-lift">
+                            <div class="reward-icon shop-icon">🚰</div>
+                            <div class="reward-info">
+                                <h3 data-key="irrigationConsultation">Irrigation Consultation</h3>
+                                <p data-key="irrigationConsultationDesc">Free 1-hour consultation with irrigation expert</p>
+                                <div class="reward-cost price-tag">
+                                    <span>200 ⭐</span>
+                                </div>
+                            </div>
+                            <button class="btn btn--primary btn--sm game-button buy-button" onclick="redeemReward(2, 200)" data-key="redeem">Redeem</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Section (Game-style) -->
+            <section id="chat" class="view">
+                <div class="section-header chat-header">
+                    <h2 data-key="aiAssistant">AI Assistant</h2>
+                    <div class="ai-status online-indicator">
+                        <span class="status-indicator online pulse-animation"></span>
+                        <span data-key="aiOnline">AI Online</span>
+                    </div>
+                </div>
+
+                <div class="chat-container game-chat">
+                    <div class="chat-messages game-chat-messages" id="chatMessages">
+                        <div class="message ai-message game-message">
+                            <div class="message-avatar ai-avatar">🤖</div>
+                            <div class="message-content game-message-bubble">
+                                <p data-key="aiWelcome">Hello! I'm your farming assistant. Ask me anything about sustainable agriculture, crop management, or farming techniques.</p>
+                                <div class="message-time">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-questions">
+                        <h4 data-key="quickQuestions">Quick Questions</h4>
+                        <div class="question-chips game-chips">
+                            <button class="question-chip game-chip" onclick="askQuestion('waterManagement')" data-key="waterManagement">Water Management</button>
+                            <button class="question-chip game-chip" onclick="askQuestion('pestControl')" data-key="pestControl">Pest Control</button>
+                            <button class="question-chip game-chip" onclick="askQuestion('soilHealth')" data-key="soilHealth">Soil Health</button>
+                            <button class="question-chip game-chip" onclick="askQuestion('cropRotation')" data-key="cropRotation">Crop Rotation</button>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container game-input-container">
+                        <input type="text" class="chat-input game-input" id="chatInput" placeholder="Ask your farming question..." data-key="askQuestion">
+                        <button class="send-btn game-send-btn" onclick="sendMessage()">📤</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation (Game HUD Style) -->
+        <nav class="bottom-nav game-nav-bar">
+            <button class="nav-item active game-nav-button" onclick="showView('dashboard')" data-view="dashboard">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label" data-key="dashboard">Dashboard</span>
+                <div class="nav-glow"></div>
+            </button>
+            <button class="nav-item game-nav-button" onclick="showView('missions')" data-view="missions">
+                <span class="nav-icon">🎯</span>
+                <span class="nav-label" data-key="missions">Missions</span>
+                <div class="nav-glow"></div>
+            </button>
+            <button class="nav-item game-nav-button" onclick="showView('community')" data-view="community">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label" data-key="community">Community</span>
+                <div class="nav-glow"></div>
+            </button>
+            <button class="nav-item game-nav-button" onclick="showView('rewards')" data-view="rewards">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-label" data-key="rewards">Rewards</span>
+                <div class="nav-glow"></div>
+            </button>
+            <button class="nav-item game-nav-button" onclick="showView('chat')" data-view="chat">
+                <span class="nav-icon">💬</span>
+                <span class="nav-label" data-key="chat">Chat</span>
+                <div class="nav-glow"></div>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Loading Screen (Game Style) -->
+    <div id="loadingScreen" class="loading-screen hidden">
+        <div class="loader game-loader">
+            <div class="crop-icon spinning-crop">🌾</div>
+            <div class="loading-bar">
+                <div class="loading-fill"></div>
+            </div>
+            <p data-key="loading">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Game Style) -->
+    <div id="toast" class="toast game-toast hidden">
+        <div class="toast-content">
+            <span class="toast-icon"></span>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
